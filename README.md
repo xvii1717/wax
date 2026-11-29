@@ -33,7 +33,7 @@ Once the MVP is complete, planned V2.0 enhancements include:
 | | **Urgent** | **Not Urgent** |
 | :--- | :--- | :--- |
 | **Important** | **DO (MVP)**<br>• Discogs API Auto-Cataloging (`wax add`)<br>• Local JSON Crate Storage (`crate.json`)<br>• Fast Crate Browsing (`wax list`, `wax show`)<br>• "What to Play" Selector (`wax pick`) | **SCHEDULE (V2.0+)**<br>• Git Auto-Sync Backups (`wax sync`)<br>• Custom Mood/Vibe Tagging (`wax tag`)<br>• ANSI Terminal Album Cover Art<br>• Interactive Arrow-Key TUI Mode |
-| **Not Important** | **DELEGATE (Use a Library)**<br>• CLI Argument Parsing (`Typer`)<br>• Terminal Tables & Panels (`Rich`)<br>• HTTP Requests (`requests`) | **DELETE (Cut It)**<br>• Market Price / Value Tracking<br>• Listening History & Spin Logs<br>• Desktop / Web GUI & Audio Playback |
+| **Not Important** | **DELEGATE (Use a Library)**<br>• CLI Argument Parsing (`argparse`)<br>• Terminal Tables & Panels (`Rich`)<br>• HTTP Requests (`requests`) | **DELETE (Cut It)**<br>• Market Price / Value Tracking<br>• Listening History & Spin Logs<br>• Desktop / Web GUI & Audio Playback |
 
 ---
 
@@ -46,7 +46,7 @@ Once the MVP is complete, planned V2.0 enhancements include:
 ## Tech Stack
 - **Language:** Python 3 (with a Bash helper script for installation and Git backups)
 - **Libraries & Tools:**
-  - `Typer` — CLI command and flag parsing (`wax add`, `wax list`, `wax pick`)
+  - `argparse` — CLI command and flag parsing (`wax add`, `wax list`, `wax show`, `wax remove`, `wax auth`)
   - `Rich` — Formatted terminal tables, color output, and Side A/B tracklist panels
   - `requests` — HTTP GET calls to the Discogs API
   - `git` — Version control and automated collection backups via Bash
@@ -55,12 +55,22 @@ Once the MVP is complete, planned V2.0 enhancements include:
 
 ---
 
-## Build Milestones
-1. Set up Git repo, directory structure, and Python environment (`requirements.txt`).
-2. Connect to the Discogs REST API and test album search queries.
-3. Write the metadata parser to extract artist, title, year, genre, style, and tracklist.
-4. Implement `load_crate()` and `save_crate()` for local `crate.json` storage.
-5. Build `wax add` and `wax remove` CLI commands.
-6. Build `wax list` and `wax show` commands with `Rich` tables and filter flags.
-7. Implement the `wax pick` random/filtered selector command.
-8. Add the Bash installer and `wax sync` Git backup script.
+## Setup & Usage
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Save your Discogs Personal Access Token
+python src/wax.py auth
+
+# Search Discogs and add a record
+python src/wax.py add faye webster atlanta millionaires club
+
+# View your crate
+python src/wax.py list
+
+# View full details and tracklist for a saved record
+python src/wax.py show 13744786
+
+# Remove a record by Discogs ID
+python src/wax.py remove 13744786

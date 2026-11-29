@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+src/discogs.py
+src/storage.py
+src/ui.py
+src/wax.py
+src/wax.egg-info/PKG-INFO
+src/wax.egg-info/SOURCES.txt
+src/wax.egg-info/dependency_links.txt
+src/wax.egg-info/entry_points.txt
+src/wax.egg-info/requires.txt
+src/wax.egg-info/top_level.txt
