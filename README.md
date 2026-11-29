@@ -5,21 +5,21 @@
 ---
 
 ## Project Goal
-Vinyl collectors with growing crates often face two friction points: manually typing tracklists/genres into spreadsheets is tedious, and choosing which record to play leads to choice paralysis. `wax` solves both problems by pulling accurate album metadata automatically from the Discogs API into a fast local JSON file and providing terminal commands to browse, filter, and randomly select records to play.
+Vinyl collectors with growing collections often face two main problems: manually typing tracklists/genres into spreadsheets is tedious, and choosing which record to play leads to choice paralysis. `wax` solves both problems by pulling accurate album metadata automatically from the Discogs API into a fast local JSON file and providing terminal commands to browse, filter, and randomly select records to play.
 
 ---
 
-## MVP Scope ("Do" Quadrant)
+## MVP Scope
 The Minimum Viable Product focuses strictly on cataloging, browsing, and selecting records:
 - **Discogs API Auto-Cataloging (`wax add <query>`):** Searches the Discogs REST API by album title/artist and automatically saves release year, genre, style, and tracklist.
-- **Local JSON Crate Storage (`crate.json`):** Stores collection records locally for instant offline querying and easy Git version control.
+- **Local JSON Information Storage (`crate.json`):** Stores collection records locally for instant offline querying and easy Git version control.
 - **Collection Management (`wax remove <id>`):** Removes records from the local crate.
 - **Fast Crate Browsing (`wax list` & `wax show`):** Displays formatted terminal tables with optional `--genre`, `--style`, or `--decade` filters, plus detailed Side A / Side B tracklist views.
 - **"What to Play" Selector (`wax pick`):** Recommends a random record from the full crate or a filtered subset (e.g., `wax pick --genre jazz`).
 
 ---
 
-## Future Plans — V2.0+ ("Schedule" Quadrant)
+## Future Plans — V2.0+
 Once the MVP is complete, planned V2.0 enhancements include:
 - **Git Auto-Sync Backup (`wax sync`):** A Bash wrapper script that automatically commits and pushes changes in `crate.json` to a remote GitHub repository.
 - **Custom Mood & Vibe Tagging (`wax tag`):** Allows users to attach custom personal tags (e.g., `rainy-day`, `study`, `late-night`) on top of standard Discogs genres.
@@ -30,8 +30,6 @@ Once the MVP is complete, planned V2.0 enhancements include:
 
 ## Eisenhower Matrix
 
-If you saved your matrix as an image (`docs/eisenhower_matrix.png`), you can view it directly below (or view the PDF in [`docs/eisenhower_matrix.pdf`](./docs/eisenhower_matrix.pdf)):
-
 | | **Urgent** | **Not Urgent** |
 | :--- | :--- | :--- |
 | **Important** | **DO (MVP)**<br>• Discogs API Auto-Cataloging (`wax add`)<br>• Local JSON Crate Storage (`crate.json`)<br>• Fast Crate Browsing (`wax list`, `wax show`)<br>• "What to Play" Selector (`wax pick`) | **SCHEDULE (V2.0+)**<br>• Git Auto-Sync Backups (`wax sync`)<br>• Custom Mood/Vibe Tagging (`wax tag`)<br>• ANSI Terminal Album Cover Art<br>• Interactive Arrow-Key TUI Mode |
@@ -41,7 +39,7 @@ If you saved your matrix as an image (`docs/eisenhower_matrix.png`), you can vie
 
 ## System Architecture Diagram
 
-![wax System Architecture Diagram](./docs/diagram.png)
+![wax System Architecture Diagram](./docs/wax.png)
 
 ---
 
