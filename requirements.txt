@@ -1,2 +1,4 @@
-typer\nrich\nrequests
+typer
+rich
+requests
 python-dotenv
