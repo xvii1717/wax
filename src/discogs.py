@@ -1,5 +1,6 @@
 import os
 import requests
+import sys
 from dotenv import load_dotenv
 
 # Load the environment variable from the .env file
@@ -9,12 +10,6 @@ api_key = os.getenv("DISCOG_AUTH_TOKEN")
 # A function that accesses the Discogs API to find viable album matches. Returns releases that match the given parameter
 # @Param query : the artist or album to be searched on Discogs
 def search_releases(query):
-    # Sets up the standardized headers and url for Discogs API search calls
-    headers= {
-        "User-Agent": "Wax/1.0",
-        "Authorization": f"Discogs token={api_key}"
-    }
-
     url="https://api.discogs.com/database/search"
 
     #Load the search parameters. Always searching for releases of the vinyl format, and only displaying the top 5 results
@@ -26,23 +21,15 @@ def search_releases(query):
     }
 
     #gather the information from Discogs and convert it to JSON
-    response = requests.get(url, headers=headers, params=params)
-    data = response.json()
+    data = _discogs_get(url, params=params)
     
     #Only return the results (and not the superfluous metadata) from the data gathered, or an empty list if no releases were found. 
     return data.get("results", [])
 
 def get_release(release_id):
-    # Sets up the standardized headers for Discogs API calls
-    headers= {
-        "User-Agent": "Wax/1.0",
-        "Authorization": f"Discogs token={api_key}"
-    }
-
     #Load the search url for the specific release ID
     url = f"https://api.discogs.com/releases/{release_id}"
-    response = requests.get(url, headers=headers)
-    data = response.json()
+    data = _discogs_get(url)
 
     #return the parsed version of the release data, which includes only the relevant information for the user
     return parse_release(data)
@@ -73,3 +60,31 @@ def parse_release(data):
         'styles': data.get('styles', []),
         'id': data.get('id', 'Unknown ID')
     }
+
+#A helper function that handles the GET requests to the Discogs API, including error handling and authentication
+def _discogs_get(url, params=None):
+    token = os.getenv("DISCOG_AUTH_TOKEN")
+    if not token:
+        print("Error: No Discogs token found. Run 'wax auth' first.")
+        sys.exit(1)
+
+    headers = {
+        "Authorization": f"Discogs token={token}",
+        "User-Agent": "wax-cli/0.1",
+    }
+
+    try:
+        response = requests.get(url, headers=headers, params=params, timeout=10)
+    except requests.RequestException:
+        print("Error: Could not reach Discogs. Check your internet connection.")
+        sys.exit(1)
+
+    if response.status_code == 401:
+        print("Error: Invalid Discogs token. Run 'wax auth' to update it.")
+        sys.exit(1)
+    if response.status_code != 200:
+        print(f"Error: Discogs API returned status {response.status_code}.")
+        sys.exit(1)
+
+    return response.json()
+
