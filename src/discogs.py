@@ -1,4 +1,5 @@
 import os
+from django.core.files import images
 import requests
 import sys
 from dotenv import load_dotenv
@@ -40,6 +41,9 @@ def parse_release(data):
     artists_list = [artist['name'] for artist in data.get('artists', [])]
     artists = ', '.join(artists_list)
 
+    images = data.get("images", [])
+    cover_url = images[0].get("uri150") or images[0].get("uri") if images else None 
+
     #Uses a loop to parse the tracklist and return a list of dictionaries with relevant information for each track
     clean_tracklist = []
     for track in data.get('tracklist'):
@@ -58,7 +62,8 @@ def parse_release(data):
         'tracklist': clean_tracklist,
         'genres': data.get('genres', []),
         'styles': data.get('styles', []),
-        'id': data.get('id', 'Unknown ID')
+        'id': data.get('id', 'Unknown ID'),
+        'cover_url': cover_url
     }
 
 #A helper function that handles the GET requests to the Discogs API, including error handling and authentication
