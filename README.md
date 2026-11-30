@@ -123,3 +123,5 @@ $ wax list --genre rock
 - [ ] Git Auto-Sync Backup (`wax sync`)
 - [ ] Custom Mood & Vibe Tagging (`wax tag`)
 - [ ] Interactive Arrow-Key TUI Mode
+
+Video Demo: [Link](https://youtu.be/Qok_RLHJGiY?si=IingFJ3I9PVmK0WU)
