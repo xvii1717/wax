@@ -60,3 +60,66 @@ Planned enhancements beyond the current release:
 ## Setup & Usage
 
 ### 1. Clone and Install
+```bash
+git clone <YOUR_REPO_URL>
+cd wax
+pip install -e .
+```
+*(If `wax` is not recognized after installing, your Python `Scripts` folder may not be on your `PATH`—you can either add it to `PATH` or run `python -m wax` in place of `wax`.)*
+
+### 2. Configure Your Discogs Token
+Generate a free Personal Access Token on Discogs (**Settings → Developers → Generate new token**), then save it locally:
+```bash
+wax auth
+```
+
+### 3. Run Commands
+```bash
+# Search Discogs and add a record
+wax add faye webster atlanta millionaires club
+
+# View your full crate, or filter by genre, style, or decade
+wax list
+wax list --genre rock --decade 2010
+
+# View full details, cover art, and tracklist (by crate #, ID, or keyword)
+wax show 1
+wax show atlanta
+
+# Pick a random record to spin
+wax pick
+wax pick --genre jazz
+
+# Remove a record from your crate
+wax remove 1
+```
+
+---
+
+## Example Input & Output
+
+```bash
+$ wax list --genre rock
+```
+
+```text
+┏━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━┳━━━━━━━┓
+┃ # ┃ Title                        ┃ Artist       ┃ Year ┃ Genre ┃
+┡━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━╇━━━━━━━┩
+│ 1 │ Atlanta Millionaires Club    │ Faye Webster │ 2019 │ Rock  │
+└───┴──────────────────────────────┴──────────────┴──────┴───────┘
+```
+
+---
+
+## Roadmap
+- [x] Set up Git repo, directory structure, and Python environment (`pyproject.toml`, `requirements.txt`)
+- [x] Connect to the Discogs REST API with error handling and `wax auth` token setup
+- [x] Parse release metadata (artist, title, year, genre, style, tracklist, cover URL)
+- [x] Implement local `crate.json` storage (`load_crate`, `save_crate`, `add_record`, `remove_record`)
+- [x] Build `wax add`, `wax remove`, `wax list` (with `--genre`, `--style`, `--decade` filters), and `wax show`
+- [x] Implement `wax pick` random/filtered spin selector
+- [x] **Schedule Feature:** ANSI Terminal Album Cover Art (`Pillow` + `Rich` half-block rendering)
+- [ ] Git Auto-Sync Backup (`wax sync`)
+- [ ] Custom Mood & Vibe Tagging (`wax tag`)
+- [ ] Interactive Arrow-Key TUI Mode
