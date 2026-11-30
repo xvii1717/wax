@@ -1,5 +1,6 @@
 import argparse
 import os
+import random
 from getpass import getpass
 from ui import show_search_results, show_crate, show_record
 from discogs import search_releases, get_release
@@ -14,9 +15,6 @@ def main():
     add_parser = subparsers.add_parser("add", help="Search Discogs and add a record")
     add_parser.add_argument("query", nargs="+", help="Album or artist to search for")
 
-    # wax list
-    subparsers.add_parser("list", help="View your crate")
-
     # wax show <id>
     show_parser = subparsers.add_parser("show", help="Show details for a record")
     show_parser.add_argument("id", type=int, help="Discogs release ID")
@@ -28,12 +26,49 @@ def main():
     # wax auth
     subparsers.add_parser("auth", help="Check Discogs authentication status")
 
+    # wax list [--genre ...] [--style ...] [--decade ...]
+    list_parser = subparsers.add_parser("list", help="View your crate")
+    list_parser.add_argument("--genre", help="Filter by genre (e.g., rock, jazz)")
+    list_parser.add_argument("--style", help="Filter by style (e.g., folk, soul)")
+    list_parser.add_argument("--decade", type=int, help="Filter by decade (e.g., 1970, 2010)")
+
+    # wax pick [--genre ...] [--style ...] [--decade ...]
+    pick_parser = subparsers.add_parser("pick", help="Pick a random record to spin")
+    pick_parser.add_argument("--genre", help="Filter by genre")
+    pick_parser.add_argument("--style", help="Filter by style")
+    pick_parser.add_argument("--decade", type=int, help="Filter by decade (e.g., 1970, 2010)")
+
     args = parser.parse_args()
 
     #Handle the commands based on user input
     if args.command == "list":
-        #Load the crate and display its contents in a table format
-        show_crate(load_crate())
+        #Load the create and filter it based on the provided genre, style, and decade arguments, 
+        #then display the filtered crate or a message if no records match
+        crate = filter_crate(
+            load_crate(),
+            genre=args.genre,
+            style=args.style,
+            decade=args.decade,
+        )
+        if not crate:
+            print("No records match those filters.")
+        else:
+            show_crate(crate)
+    elif args.command == "pick":
+        #Load the crate and filter it based on the provided genre, style, and decade arguments,
+        #then randomly select a record from the filtered crate and display it, or a message if no records match
+        crate = filter_crate(
+            load_crate(),
+            genre=args.genre,
+            style=args.style,
+            decade=args.decade,
+        )
+        if not crate:
+            print("No records match those filters.")
+        else:
+            chosen = random.choice(crate)
+            print("Spin this next:")
+            show_record(chosen)
     elif args.command == "show":
         #Load the crate and find the record with the specified ID, then display its details if found
         crate = load_crate()
@@ -99,6 +134,35 @@ def handle_auth():
 
     set_key(".env", "DISCOG_AUTH_TOKEN", token)
     print("Discogs token saved to .env!")
+
+def filter_crate(crate, genre=None, style=None, decade=None):
+    """Filter records by genre, style, and/or decade (e.g., 2010 or 1990)."""
+    results = crate
+
+    if genre:
+        g = genre.lower()
+        results = [
+            r for r in results
+            if any(g in item.lower() for item in r.get("genres", []))
+        ]
+
+    if style:
+        s = style.lower()
+        results = [
+            r for r in results
+            if any(s in item.lower() for item in r.get("styles", []))
+        ]
+
+    if decade:
+        # Normalize inputs like "1990s" or "90s" -> 1990, or exact int like 2010
+        start_year = (decade // 10) * 10
+        end_year = start_year + 9
+        results = [
+            r for r in results
+            if isinstance(r.get("year"), int) and start_year <= r["year"] <= end_year
+        ]
+
+    return results
 
 if __name__ == "__main__":
     main()
