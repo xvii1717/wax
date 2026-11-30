@@ -82,9 +82,8 @@ wax add faye webster atlanta millionaires club
 wax list
 wax list --genre rock --decade 2010
 
-# View full details, cover art, and tracklist (by crate #, ID, or keyword)
-wax show 1
-wax show atlanta
+# View full details, cover art, and tracklist (by ID as found in wax list keyword)
+wax show 199233
 
 # Pick a random record to spin
 wax pick
