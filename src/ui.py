@@ -113,6 +113,7 @@ def render_cover_art(url, width=24, height=20):
     if not url:
         return None
 
+    #Download the image from the provided URL, resize it to the specified width and height, and convert it to RGB format. If any errors occur during this process, return None.
     try:
         resp = requests.get(url, headers={"User-Agent": "wax-cli/0.1"}, timeout=5)
         resp.raise_for_status()
@@ -122,6 +123,7 @@ def render_cover_art(url, width=24, height=20):
     except Exception:
         return None
 
+    #Render the image as half-block art using the upper half of each pixel for the foreground color and the lower half for the background color.
     art = Text()
     for y in range(0, height, 2):
         for x in range(width):

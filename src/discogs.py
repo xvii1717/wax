@@ -78,12 +78,14 @@ def _discogs_get(url, params=None):
         "User-Agent": "wax-cli/0.1",
     }
 
+    #Make the GET request to the Discogs API with the provided URL, headers, and parameters, handling any potential errors that may arise during the request. If the request is successful, return the JSON response from the API.
     try:
         response = requests.get(url, headers=headers, params=params, timeout=10)
     except requests.RequestException:
         print("Error: Could not reach Discogs. Check your internet connection.")
         sys.exit(1)
-
+    #Handle the response from the Discogs API, checking for errors and returning the JSON data if the request was successful. 
+    #If the request was not successful, print an error message and exit the program.
     if response.status_code == 401:
         print("Error: Invalid Discogs token. Run 'wax auth' to update it.")
         sys.exit(1)

@@ -88,20 +88,25 @@ def main():
     elif args.command == "auth":
         handle_auth()
 
-
 def handle_add(query):
+    #Search for vinyl releases on Discogs based on the provided query, display the top match, 
+    #and prompt the user to add it to their crate or view more results. 
+    #If the user chooses to add a record, fetch its details and add it to the crate if it's not already present.
     releases = search_releases(query)
     if not releases:
         print(f"No vinyl releases found for '{query}'.")
         return
 
+    #Display the top match and prompt the user for their choice
     top = releases[0]
     formats = ", ".join(top.get("format", []))
     print(f"Top match: {top.get('title')} ({top.get('year', 'N/A')}) [{formats}]")
     choice = input("Add this? [y]es / [n]o / [m]ore: ").strip().lower()
 
+    #Handle the user's choice to add the top match, view more results, or cancel the operation.
     if choice == "y":
         chosen = top
+    #Handle the user's choice to view more results, allowing them to select a specific release from the list or cancel the operation.
     elif choice == "m":
         show_search_results(releases)
         pick = input(f"Enter a number (1-{len(releases)}) or 'q' to cancel: ").strip().lower()
@@ -113,6 +118,8 @@ def handle_add(query):
         print("Cancelled.")
         return
 
+    #Fetch the full release details for the chosen record and attempt to add it to the crate, 
+    #displaying a message indicating whether the addition was successful or if the record was already present.
     record = get_release(chosen["id"])
     if add_record(record):
         print(f"Added '{record['title']}' to your crate!")
@@ -120,6 +127,7 @@ def handle_add(query):
         print(f"'{record['title']}' is already in your crate.")
 
 def handle_auth():
+    #Handle the user's choice to view more results, allowing them to select a specific release from the list or cancel the operation.
     load_dotenv()
     if os.getenv("DISCOG_AUTH_TOKEN"):
         overwrite = input("A Discogs token is already set. Overwrite it? [y/n]: ").strip().lower()
@@ -139,6 +147,7 @@ def filter_crate(crate, genre=None, style=None, decade=None):
     """Filter records by genre, style, and/or decade (e.g., 2010 or 1990)."""
     results = crate
 
+    #Filter the crate based on the provided genre, style, and decade arguments, returning a list of records that match the specified criteria.
     if genre:
         g = genre.lower()
         results = [
@@ -146,6 +155,7 @@ def filter_crate(crate, genre=None, style=None, decade=None):
             if any(g in item.lower() for item in r.get("genres", []))
         ]
 
+    #Filter the crate based on the provided style argument, returning a list of records that match the specified style.
     if style:
         s = style.lower()
         results = [
