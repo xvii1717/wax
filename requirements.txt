@@ -1,5 +1,6 @@
-typer
 rich
 requests
 python-dotenv
 argparse
+pillow
+

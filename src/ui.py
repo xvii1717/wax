@@ -3,6 +3,10 @@ from rich.console import Console, Group
 from rich.table import Table
 from rich.panel import Panel
 from rich.rule import Rule
+from io import BytesIO
+import requests
+from PIL import Image
+from rich.text import Text
 
 console = Console()
 
@@ -76,7 +80,16 @@ def show_record(record):
         f"[blue]Year: {record.get('year', 'N/A')}  |  ID: {record.get('id', 'N/A')}[/blue]\n"
         f"[magenta]Genres: {', '.join(record.get('genres', [])) or 'N/A'}[/magenta]\n"
         f"[yellow]Styles: {', '.join(record.get('styles', [])) or 'N/A'}[/yellow]"
-    )
+    )   
+
+    cover = render_cover_art(record.get("cover_url"))
+    if cover:
+        header = Table.grid(padding=(0, 2))
+        header.add_row(cover, info)
+    else:
+        header = info
+
+    
     #Create a table to display the tracklist for the record, with the position, title, and duration for each track
     table = Table(box=box.SIMPLE, show_edge=False, expand=True)
     table.add_column("Pos", style="cyan", justify="right", no_wrap=True)
@@ -92,5 +105,29 @@ def show_record(record):
             str(duration),
         )
     #Create a group to display the record details and tracklist in a panel format, with the record details at the top and the tracklist below
-    content = Group(info, Rule(style="dim"), table)
+    content = Group(header, Rule(style="dim"), table)
     console.print(Panel(content, title="Record Details", expand=False))
+
+def render_cover_art(url, width=24, height=20):
+    """Download an album cover and render it as true-color half-block art."""
+    if not url:
+        return None
+
+    try:
+        resp = requests.get(url, headers={"User-Agent": "wax-cli/0.1"}, timeout=5)
+        resp.raise_for_status()
+        img = Image.open(BytesIO(resp.content)).convert("RGB")
+        # Terminal cells are slightly taller than 2:1, so width is nudged up to look square
+        img = img.resize((width, height), Image.Resampling.LANCZOS)
+    except Exception:
+        return None
+
+    art = Text()
+    for y in range(0, height, 2):
+        for x in range(width):
+            r1, g1, b1 = img.getpixel((x, y))
+            r2, g2, b2 = img.getpixel((x, y + 1))
+            art.append("▀", style=f"rgb({r1},{g1},{b1}) on rgb({r2},{g2},{b2})")
+        if y + 2 < height:
+            art.append("\n")
+    return art

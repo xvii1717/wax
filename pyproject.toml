@@ -9,6 +9,8 @@ dependencies = [
     "requests",
     "rich",
     "python-dotenv",
+    "pillow",
+    "argparse",
 ]
 
 [project.scripts]
